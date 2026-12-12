@@ -35,6 +35,7 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
 
 ### Corrigé
 - Le bureau charge sa police locale dès l’ouverture, même lorsque Google Fonts est inaccessible.
+- Depuis Git sous Ubuntu 24.04 et plus récent, le lanceur démarre sans le bac à sable de Chromium quand aucun assistant setuid root n'est disponible, comme l'AppImage et l'archive portable. Auparavant, l'application refusait de s'ouvrir.
 
 ## [0.3.0] - 2026-12-10
 
