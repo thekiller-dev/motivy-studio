@@ -62,7 +62,7 @@
             <span class="dot"></span>
             <span>Connexion…</span>
           </div>
-          <div class="sidebar-note">Grok Build · Claude Code · Antigravity<span class="version-app"></span><a href="#" class="lien-etoile" id="lien-etoile">Une étoile sur GitHub</a></div>
+          <div class="sidebar-note">OpenCode · Grok Build · Claude Code · Antigravity<span class="version-app"></span><a href="#" class="lien-etoile" id="lien-etoile">Une étoile sur GitHub</a></div>
         </div>
       </aside>
 
@@ -115,7 +115,7 @@
                   <div class="hero-copy">
                     <div class="hero-date" id="hero-date">Studio Créatif Local</div>
                     <h1 id="hero-titre">Prêt à créer ?</h1>
-                    <p>Envoie ta vidéo depuis ton téléphone, puis demande à ton IA (Claude Code, Antigravity ou Grok Build) : « monte ma vidéo avec Motivy ». Tu suis tout ici.</p>
+                    <p id="hero-ia">Envoie ta vidéo depuis ton téléphone, puis demande à ton IA (OpenCode, Grok Build, Claude Code ou Antigravity) : « monte ma vidéo avec Motivy ». Tu suis tout ici.</p>
                     <div class="hero-actions">
                       <button type="button" class="btn white" data-goto="video">+ Nouveau montage</button>
                       <button type="button" class="btn glass" data-goto="visual">Nouveau visuel</button>
@@ -626,6 +626,7 @@
                   <span class="pill-tag" id="s-groq-badge">Vérif…</span>
                 </div>
                 <p class="muted" style="margin-bottom:12px">Motivy est piloté par ton IA. Vérifie ici qu'elle est bien branchée.</p>
+                <div class="field"><label for="s-ia">IA qui pilote Motivy</label><select id="s-ia" class="ia-choix"></select></div>
                 <div class="ia-etat"></div>
                 <p class="muted petit ia-aide"></p>
                 <div class="actions">
@@ -724,6 +725,7 @@
 
         <fieldset class="accueil-bloc">
           <legend>5. Ton IA</legend>
+          <div class="field"><label for="a-ia">IA qui pilote Motivy</label><select id="a-ia" class="ia-choix"></select></div>
           <div class="ia-etat"></div>
           <p class="muted petit ia-aide"></p>
           <div class="actions" style="margin-bottom:12px">

@@ -1174,6 +1174,8 @@ function toast(message) {
 }
 
 /* ---------- Ton IA : branchement, premiers pas, réglages lisibles ---------- */
+const IAS = { claude: 'Claude Code', antigravity: 'Antigravity', cursor: 'Grok Build', opencode: 'OpenCode' };
+
 function ligneIA(nom, e) {
   const ok = e.installe && e.branche;
   const etat = !e.installe ? 'pas installé' : e.branche ? (e.skill ? 'branché' : 'branché (skill manquant)') : 'installé, pas encore branché';
@@ -1183,14 +1185,19 @@ function ligneIA(nom, e) {
 async function afficherIA(cible) {
   const r = await api('/api/desktop/ia');
   state.ia = r;
-  const html = ligneIA('Claude Code', r.claude) + ligneIA('Antigravity', r.antigravity) + ligneIA('Grok Build', r.cursor);
-  document.querySelectorAll(cible).forEach((el) => { el.innerHTML = html; });
-  const aucun = !r.claude.installe && !r.antigravity.installe && !r.cursor.installe;
+  const cles = IAS[r.choix] ? [r.choix] : Object.keys(IAS);
+  document.querySelectorAll(cible).forEach((el) => { el.innerHTML = cles.map((cle) => ligneIA(IAS[cle], r[cle])).join(''); });
+  const aucun = cles.every((cle) => !r[cle].installe);
   document.querySelectorAll('.ia-aide').forEach((el) => {
     el.textContent = aucun
-      ? 'Installe Claude Code (abonnement Claude), Antigravity (compte Google) ou Grok Build, puis clique sur « Brancher Motivy ».'
+      ? (cles.length === 1 ? `Installe ${IAS[cles[0]]}, puis clique sur « Brancher Motivy ».` : 'Installe OpenCode, Claude Code (abonnement Claude), Antigravity (compte Google) ou Grok Build, puis clique sur « Brancher Motivy ».')
+      : r.choix === 'opencode' ? 'Une fois branché, ouvre OpenCode, dans le dossier de ton choix, et dis-lui la phrase ci-dessous.'
       : 'Une fois branché, redémarre ton IA puis dis-lui la phrase ci-dessous.';
   });
+  const options = '<option value="auto">Toutes les IA installées</option>' + Object.entries(IAS).map(([cle, nom]) => `<option value="${cle}">${nom}</option>`).join('');
+  document.querySelectorAll('.ia-choix').forEach((el) => { el.innerHTML = options; el.value = r.choix || 'auto'; });
+  const noms = cles.map((cle) => IAS[cle]);
+  $('hero-ia').textContent = `Envoie ta vidéo depuis ton téléphone, puis demande à ton IA (${noms.length > 1 ? `${noms.slice(0, -1).join(', ')} ou ${noms[noms.length - 1]}` : noms[0]}) : « monte ma vidéo avec Motivy ». Tu suis tout ici.`;
   return r;
 }
 
@@ -1199,12 +1206,23 @@ async function brancherIA(bouton) {
   try {
     await api('/api/desktop/ia/brancher', { method: 'POST' });
     await afficherIA('.ia-etat');
-    toast('Motivy est branché. Redémarre ton IA pour qu\'elle voie les outils Motivy.');
+    toast(state.ia?.choix === 'opencode'
+      ? 'Motivy est branché. Ouvre OpenCode (ou /reload s\'il est déjà ouvert) pour qu\'il voie les outils Motivy.'
+      : 'Motivy est branché. Redémarre ton IA pour qu\'elle voie les outils Motivy.');
   } catch (e) {
     toast(`Branchement impossible : ${e.message || e}`);
   } finally {
     bouton.disabled = false;
   }
+}
+
+async function choisirIA(liste) {
+  try {
+    await api('/api/desktop/config', { method: 'POST', body: JSON.stringify({ ia: liste.value }) });
+  } catch (e) {
+    toast(`Choix de l'IA impossible : ${e.message || e}`);
+  }
+  await afficherIA('.ia-etat').catch(() => {});
 }
 
 async function copierPhrase() {
@@ -1233,6 +1251,7 @@ async function afficherPremiersPas() {
 
 document.querySelectorAll('.ia-brancher').forEach((b) => b.addEventListener('click', () => brancherIA(b)));
 document.querySelectorAll('.ia-copier').forEach((b) => b.addEventListener('click', copierPhrase));
+document.querySelectorAll('.ia-choix').forEach((b) => b.addEventListener('change', () => choisirIA(b)));
 
 $('s-profil')?.addEventListener('click', () => ouvrirAccueil(true));
 

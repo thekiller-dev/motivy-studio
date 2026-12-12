@@ -3,7 +3,7 @@
   python -m motivy_local.profils creer      # assistant en ligne de commande
   python -m motivy_local.profils lister
 
-Le même enregistrement est exposé à Claude Code, Antigravity et Grok Build (outils MCP motivy_list_profiles et
+Le même enregistrement est exposé à OpenCode, Claude Code, Antigravity et Grok Build (outils MCP motivy_list_profiles et
 motivy_save_profile) : l'IA mène l'entretien dans le chat, éventuellement après avoir analysé 2 ou 3 vidéos de
 référence, puis enregistre le profil et son guide de plans.
 """

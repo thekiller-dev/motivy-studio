@@ -20,7 +20,7 @@ body:
     id: ia
     attributes:
       label: Ton IA
-      options: [Claude Code, Antigravity, Grok Build, Plusieurs, Aucune]
+      options: [OpenCode, Claude Code, Antigravity, Grok Build, Plusieurs, Aucune]
   - type: textarea
     id: journal
     attributes:
