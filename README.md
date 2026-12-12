@@ -225,9 +225,9 @@ L’installateur prépare `python/venv`, installe Chromium pour Playwright et in
 `npm --prefix desktop start` depuis le dépôt. Passe `--sans-raccourci` à l’installateur si tu souhaites
 utiliser uniquement la commande. Si Playwright signale des bibliothèques système manquantes,
 installe-les avec `python/venv/bin/python -m playwright install-deps chromium`.
-Si Electron signale une erreur de sandbox sur Ubuntu 24.04, utilise le paquet Debian,
-qui installe le binaire de sandbox avec les permissions requises. Ubuntu restreint la
-création d’espaces de noms utilisateur par AppArmor.
+Sur Ubuntu 24.04 et plus récent, AppArmor empêche le bac à sable de Chromium de fonctionner sans assistant
+qui appartient à root. L'installation depuis Git démarre alors sans bac à sable, comme l'AppImage. Pour garder le
+bac à sable, utilise le paquet Debian, qui installe l'assistant avec les permissions requises.
 [Notes de version d’Ubuntu 24.04](https://discourse.ubuntu.com/t/ubuntu-24-04-lts-noble-numbat-release-notes/39890)
 
 Pour développer depuis Git dans ce cas, tu peux lancer le dépôt avec l’Electron installé par le
