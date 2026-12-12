@@ -3,13 +3,13 @@
 # Motivy
 
 Tu filmes face caméra avec ton téléphone, Motivy monte la vidéo sur ton PC.
-Ton IA (Claude Code, Antigravity ou Grok Build) pilote le montage en suivant ton style.
+Ton IA (OpenCode, Claude Code, Antigravity ou Grok Build) pilote le montage en suivant ton style.
 
 [![Étoiles](https://img.shields.io/github/stars/thekiller-dev/motivy-studio?style=flat&label=%C3%A9toiles&color=0a0a0a)](https://github.com/thekiller-dev/motivy-studio/stargazers)
 [![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-872323)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0a0a0a)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-0a0a0a)
-![MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Antigravity%20%7C%20Grok%20Build-f3a48e)
+![MCP](https://img.shields.io/badge/MCP-OpenCode%20%7C%20Claude%20Code%20%7C%20Antigravity%20%7C%20Grok%20Build-f3a48e)
 
 Site : [motivy.nealix.org](https://motivy.nealix.org) · [Journal des versions](CHANGELOG.md)
 
@@ -31,7 +31,7 @@ Filmer une vidéo face caméra prend dix minutes. Le montage prend souvent une s
 reprises, sous-titrer, trouver des images, poser des sons, faire une miniature, écrire la description. Beaucoup de
 vidéos restent dans le téléphone à cause de cette étape.
 
-Motivy s'occupe de ce travail sur ton PC. Tu parles à ton IA dans Claude Code, Antigravity ou Grok Build. Elle lit ton profil,
+Motivy s'occupe de ce travail sur ton PC. Tu parles à ton IA dans OpenCode, Claude Code, Antigravity ou Grok Build. Elle lit ton profil,
 choisit les images phrase par phrase, te montre son plan, puis demande à Motivy de faire le rendu.
 
 | Étape | Ce que fait Motivy |
@@ -71,7 +71,7 @@ tu dis « évitez les tirets », une checklist qui s'allume, un anneau, des barr
 ```mermaid
 flowchart LR
     T[Téléphone] -- lien Wi-Fi --> M[Motivy sur ton PC]
-    IA[Ton IA : Claude Code, Antigravity ou Grok Build] -- outils MCP --> M
+    IA[Ton IA : OpenCode, Claude Code, Antigravity ou Grok Build] -- outils MCP --> M
     P[Ton profil : couleurs, règles, guide de plans] --> IA
     M --> V[Vidéo montée + miniature + description]
     R[Radar : créateurs suivis] -- alerte du matin --> D[Discord]
@@ -79,7 +79,8 @@ flowchart LR
 
 Motivy est une boîte à outils locale : coupes, son, flou, détourage, calque d'animations et rendu. Ton IA s'en sert
 à travers MCP. Motivy ne se connecte jamais à ton compte Claude, Gemini ou Grok. Il te faut donc ton propre abonnement
-Claude (pour Claude Code), Google (pour Antigravity) ou Grok Build.
+Claude (pour Claude Code), Google (pour Antigravity) ou Grok Build. Avec OpenCode, Motivy utilise le modèle
+que tu y as configuré.
 
 Ton profil décrit ton style : couleurs, position des sous-titres, ce que tu veux voir à l'écran et ce que tu refuses.
 
@@ -92,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File installateur\installer.ps1
 ```
 
 L'installateur ajoute ce qui manque (Python 3.12, ffmpeg, Node.js), crée un environnement Python isolé, installe
-l'application, branche Motivy sur Claude Code, Antigravity ou Grok Build et pose un raccourci Motivy sur le bureau. Sur un PC
+l'application, branche Motivy sur OpenCode, Claude Code, Antigravity ou Grok Build et pose un raccourci Motivy sur le bureau. Sur un PC
 modeste, ajoute `-Leger` : le décor n'est pas flouté et le rendu va beaucoup plus vite.
 
 Au premier montage, les modèles de détourage et de transcription se téléchargent (une seule fois).
@@ -243,7 +244,7 @@ Pour vérifier le moteur après l’installation, lance les tests depuis la raci
 MOTIVY_HOME="$(mktemp -d)" python/venv/bin/python -m unittest discover -s python/tests -v
 ```
 
-Pour brancher Claude Code ou Antigravity, exécute cette commande depuis la racine du dépôt.
+Pour brancher OpenCode, Claude Code, Antigravity ou Grok Build, exécute cette commande depuis la racine du dépôt.
 
 ```bash
 PYTHONPATH=python python/venv/bin/python -m motivy_local.brancher_ia
@@ -258,7 +259,7 @@ Le mode léger utilise une position fixe par défaut pour les sous-titres et dé
 
 1. Ouvre Motivy. L'écran d'accueil te demande ton nom, ton style et le dossier où arrivent les vidéos, puis vérifie
    que ton IA est branchée.
-2. Crée ton profil : dans Claude Code, Antigravity ou Grok Build, dis « crée mon profil Motivy ». L'IA te pose une dizaine de
+2. Crée ton profil : dans OpenCode, Claude Code, Antigravity ou Grok Build, dis « crée mon profil Motivy ». L'IA te pose une dizaine de
    questions, ou analyse 2 ou 3 vidéos que tu aimes. En ligne de commande : `python -m motivy_local.profils creer`.
 3. Tourne ta vidéo : vertical, une seule prise, avec ton téléprompteur.
 4. Envoie-la : bouton « Depuis le téléphone » dans l'onglet Montage vidéo, puis scanne le QR code.

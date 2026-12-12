@@ -1,4 +1,4 @@
-"""Serveur MCP (stdio JSON-RPC 2.0) pour piloter Motivy depuis Grok Build, Antigravity (Gemini) et Claude Code.
+"""Serveur MCP (stdio JSON-RPC 2.0) pour piloter Motivy depuis OpenCode, Grok Build, Antigravity (Gemini) et Claude Code.
 
 Expose les 3 moteurs Motivy (Montage Vidéo, Visuels, Carrousels Panoramiques) ainsi que le Radar Discord.
 """
