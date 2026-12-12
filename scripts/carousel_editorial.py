@@ -341,7 +341,7 @@ def build(spec_path, out_dir, prefix):
         spec['_avatar'] = 'avatar.png'
     spec.setdefault('nom', profil.get('nom'))
     import icones3d
-    logo = _p.logo(profil)
+    logo = _p.logo(profil, mode == 'sombre')
     if logo:
         shutil.copy(logo, work / f'logo{logo.suffix.lower()}')
         spec['_logo'] = f'logo{logo.suffix.lower()}'

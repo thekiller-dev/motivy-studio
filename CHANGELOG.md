@@ -21,6 +21,9 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
 
 - Visuels éditoriaux (styles `editorial` clair et `editorial_sombre`, désormais par défaut) : les cinq gabarits (classic, hook, features, split, editorial) et les trois formats, avec les polices et les couleurs du profil. Les anciens styles restent disponibles.
 
+### Ajouté (profils)
+- Sur un fond sombre, les carrousels et les visuels éditoriaux utilisent la variante claire « _white » du logo du profil quand elle est à côté du logo (même règle que les visuels classiques).
+
 ### Corrigé (bêta Visuels et Carrousels)
 - Plus de texte imposé dans les visuels : le titre professionnel « Développeur Fullstack & DevOps », les étiquettes et les boutons « Voir le portfolio » / « Discutons de votre projet » ont disparu. Le bouton vient de `cta`, les étiquettes de `tags`.
 - Sans photo détourée, le visuel n'affiche plus de silhouette grise.

@@ -160,7 +160,8 @@ def ajouter_logo(nom: str, source: str | None = None, contenu: bytes | None = No
         raise ValueError("Ce fichier n'est pas une image valide")
     (d / "logo").mkdir(exist_ok=True)
     for ancien in (d / "logo").iterdir():
-        ancien.unlink()
+        if not ancien.stem.endswith("_white"):  # variante claire pour les fonds sombres : elle reste
+            ancien.unlink()
     (d / "logo" / fichier).write_bytes(contenu)
     p = json.loads((d / "profil.json").read_text(encoding="utf-8"))
     p["logo"] = fichier

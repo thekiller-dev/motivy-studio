@@ -222,7 +222,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "motivy_add_logo",
-        "description": "Charge le logo d'un profil créateur (.png, .svg, .jpg, .webp, 5 Mo max). Il remplace la pastille d'initiale dans les carrousels et les visuels.",
+        "description": "Charge le logo d'un profil créateur (.png, .svg, .jpg, .webp, 5 Mo max). Il remplace la pastille d'initiale dans les carrousels et les visuels. Une variante claire, nommée comme le logo avec « _white » avant l'extension et posée dans le même dossier, sert sur les fonds sombres.",
         "inputSchema": {"type": "object", "properties": {"profil": {"type": "string"}, "chemin": {"type": "string", "description": "chemin absolu du fichier"}},
                         "required": ["profil", "chemin"]},
     },
