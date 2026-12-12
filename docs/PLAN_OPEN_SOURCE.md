@@ -1,6 +1,6 @@
 # Feuille de route de Motivy
 
-Motivy est une boîte à outils de montage qui tourne sur le PC du créateur. L'IA du créateur (Claude Code,
+Motivy est une boîte à outils de montage qui tourne sur le PC du créateur. L'IA du créateur (OpenCode, Claude Code,
 Antigravity ou Grok Build) la pilote par MCP. Ce document liste les choix de départ, ce qui est en place et ce qui vient ensuite.
 Les changements de chaque version sont dans le [journal des versions](../CHANGELOG.md).
 
@@ -20,7 +20,7 @@ Les changements de chaque version sont dans le [journal des versions](../CHANGEL
 - Moteur de montage face caméra : coupes des blancs et des reprises, sous-titres, flou du décor, vrais plans, icônes
   3D, emojis animés, scènes motion, vrais sons, contrôle des règles du profil avant le rendu.
 - Profil créateur (`profil.json` et guide de plans), créé en discutant avec l'IA.
-- Serveur MCP et skill de montage, branchés automatiquement sur Claude Code, Antigravity et Grok Build.
+- Serveur MCP et skill de montage, branchés automatiquement sur OpenCode, Claude Code, Antigravity et Grok Build.
 - Application de bureau : écran d'accueil au premier lancement, réception des vidéos du téléphone par QR code,
   suivi des montages, thèmes clair et sombre.
 - Radar des créateurs suivis (RSS YouTube, yt-dlp pour les autres réseaux) avec alerte Discord.

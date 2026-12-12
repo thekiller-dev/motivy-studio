@@ -1,7 +1,7 @@
 # Ton premier montage avec Motivy
 
 Compte un quart d’heure, sans le temps de rendu. Il te faut Windows 10 ou 11, Zorin OS 18 ou Ubuntu 24.04,
-un accès à Claude Code, Antigravity ou Grok Build et, pour transférer des rushs depuis ton téléphone, une connexion
+un accès à OpenCode, Claude Code, Antigravity ou Grok Build et, pour transférer des rushs depuis ton téléphone, une connexion
 au même Wi-Fi que ton PC.
 
 ## 1. Installer
@@ -18,9 +18,9 @@ powershell -ExecutionPolicy Bypass -File installateur\installer.ps1
 ```
 
 L'installateur ajoute ce qui manque (Python, ffmpeg, Node.js), installe Motivy dans un dossier isolé, le branche sur
-Claude Code, Antigravity et Grok Build et crée le raccourci Motivy sur ton bureau. Sur une petite machine, ajoute `-Leger`.
+OpenCode, Claude Code, Antigravity et Grok Build et crée le raccourci Motivy sur ton bureau. Sur une petite machine, ajoute `-Leger`.
 
-Si tu installes Claude Code, Antigravity ou Grok Build après Motivy, branche ton outil depuis l’étape « Ton IA »
+Si tu installes OpenCode, Claude Code, Antigravity ou Grok Build après Motivy, branche ton outil depuis l’étape « Ton IA »
 de l’écran d’accueil.
 
 ## 2. Ouvrir Motivy et te présenter
@@ -49,7 +49,7 @@ même Wi-Fi.
 
 ## 5. Demander le montage à ton IA
 
-Ouvre Claude Code, Antigravity ou Grok Build et écris par exemple :
+Ouvre OpenCode, Claude Code, Antigravity ou Grok Build et écris par exemple :
 
 > Monte la vidéo que je viens d'envoyer avec Motivy. Voici mon script : …
 
@@ -78,7 +78,7 @@ le nouveau paquet avec APT ou mets à jour ton dépôt Git selon ton mode d’in
 | Problème | Solution |
 |---|---|
 | L'application reste sur « Démarrage moteur… » | Ferme-la et relance-la. Si ça continue, relance l'installateur : il peut tourner plusieurs fois sans risque. |
-| Ton IA ne voit pas les outils `motivy_*` | Utilise l’étape « Ton IA » de l’écran d’accueil, puis redémarre Claude Code, Antigravity ou Grok Build. |
+| Ton IA ne voit pas les outils `motivy_*` | Utilise l’étape « Ton IA » de l’écran d’accueil, puis redémarre OpenCode, Claude Code, Antigravity ou Grok Build. |
 | Le téléphone n’ouvre pas le lien | Vérifie que les deux appareils sont sur le même Wi-Fi et que le pare-feu autorise le transfert sur le réseau privé. |
 | Le rendu est très long | Active le mode léger dans l'écran « Mon profil » : le décor n'est plus flouté. |
 | Un mot est coupé ou un raté est resté | Indique le moment à ton IA (« vers 2:10 ») : elle réécoute le passage et corrige. |

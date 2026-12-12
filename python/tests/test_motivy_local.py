@@ -490,7 +490,7 @@ class BranchementIATests(unittest.TestCase):
     def test_api_ia_inclut_grok_build(self):
         client = TestClient(server.app, headers={"X-Motivy-Token": server.API_TOKEN})
         data = client.get("/api/desktop/ia").json()
-        for cle in ("claude", "antigravity", "cursor"):
+        for cle in ("claude", "antigravity", "cursor", "opencode"):
             self.assertIn(cle, data)
             for champ in ("installe", "branche", "skill"):
                 self.assertIsInstance(data[cle][champ], bool)
@@ -537,6 +537,44 @@ class BranchementIATests(unittest.TestCase):
             self.assertFalse((maison / ".cursor" / "mcp.json").exists())
             self.assertFalse((maison / ".cursor" / "skills").exists())
             self.assertTrue(any("mcp.json" in ligne for ligne in faits))
+
+    def test_opencode_ecrit_mcp_et_skill_puis_retire(self):
+        from motivy_local import brancher_ia
+        with tempfile.TemporaryDirectory() as tmp:
+            maison = Path(tmp)
+            fichier = maison / ".config" / "opencode" / "opencode.json"
+            fichier.parent.mkdir(parents=True)
+            fichier.write_text(json.dumps({"model": "x/y", "mcp": {"servers": {"autre": {"type": "local", "command": ["echo"]}}}}),
+                               encoding="utf-8")
+            faits = brancher_ia.brancher(maison=maison)
+            self.assertEqual(len(faits), 2)
+            donnees = json.loads(fichier.read_text(encoding="utf-8"))
+            self.assertEqual(donnees["model"], "x/y")
+            self.assertEqual(donnees["mcp"]["servers"]["autre"]["command"], ["echo"])
+            self.assertEqual(donnees["mcp"]["servers"]["motivy"], {
+                "type": "local", "command": [sys.executable, "-u", str(brancher_ia.SERVEUR)],
+                "environment": {"PYTHONIOENCODING": "utf-8"},
+            })
+            skill = maison / ".config" / "opencode" / "skills" / "motivy-montage" / "SKILL.md"
+            self.assertTrue(skill.is_file())
+            self.assertTrue(brancher_ia.opencode_branche(maison))
+            brancher_ia.retirer(maison)
+            donnees = json.loads(fichier.read_text(encoding="utf-8"))
+            self.assertNotIn("motivy", donnees["mcp"]["servers"])
+            self.assertIn("autre", donnees["mcp"]["servers"])
+            self.assertEqual(donnees["model"], "x/y")
+            self.assertFalse(skill.exists())
+            self.assertFalse(brancher_ia.opencode_branche(maison))
+
+    def test_essai_opencode_necrit_rien(self):
+        from motivy_local import brancher_ia
+        with tempfile.TemporaryDirectory() as tmp:
+            maison = Path(tmp)
+            (maison / ".config" / "opencode").mkdir(parents=True)
+            faits = brancher_ia.brancher(essai=True, maison=maison)
+            self.assertTrue(any("opencode.json" in ligne for ligne in faits))
+            self.assertFalse((maison / ".config" / "opencode" / "opencode.json").exists())
+            self.assertFalse((maison / ".config" / "opencode" / "skills").exists())
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-﻿# Installation de Motivy sur Windows 10/11.
+# Installation de Motivy sur Windows 10/11.
 # Clic droit > « Exécuter avec PowerShell », ou :  powershell -ExecutionPolicy Bypass -File installateur\installer.ps1
 # Ce script installe ce qui manque (Python 3.12, ffmpeg, Node.js) avec winget, prépare un environnement Python isolé,
 # installe l'application de bureau, branche Motivy sur Claude Code, Antigravity et/ou Grok Build, et crée un raccourci.
@@ -55,7 +55,7 @@ if ($Leger) {
     & $PyVenv -c "from motivy_local import config; config.ecrire({'leger': True}); print('Mode léger activé')"
 }
 
-Etape 'Branchement sur ton IA (Claude Code / Antigravity / Grok Build)'
+Etape 'Branchement sur ton IA (OpenCode / Claude Code / Antigravity / Grok Build)'
 & $PyVenv -m motivy_local.brancher_ia
 
 if (-not $PasDeRaccourci) {
@@ -77,6 +77,6 @@ $s.IconLocation = (Join-Path $Racine 'desktop\icon.ico'); $s.Save()
 if ($PasDeRaccourci) { Write-Host "`nMotivy est installé." -ForegroundColor Green }
 else { Write-Host "`nMotivy est installé. Double-clique sur le raccourci « Motivy » de ton bureau." -ForegroundColor Green }
 Write-Host 'Au premier lancement, un écran te demande ton nom et ton style ; les modèles (détourage, transcription)'
-Write-Host 'se téléchargent tout seuls la première fois. Ensuite, dans Claude Code, Antigravity ou Grok Build : « monte ma vidéo avec Motivy ».'
+Write-Host 'se téléchargent tout seuls la première fois. Ensuite, dans OpenCode, Claude Code, Antigravity ou Grok Build : « monte ma vidéo avec Motivy ».'
 Write-Host "`nMotivy est gratuit. Si l'outil te sert, une étoile sur GitHub aide d'autres créateurs à le trouver :"
 Write-Host 'https://github.com/rogerfarolix/motivy-studio' -ForegroundColor Cyan

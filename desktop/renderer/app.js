@@ -1183,12 +1183,13 @@ function ligneIA(nom, e) {
 async function afficherIA(cible) {
   const r = await api('/api/desktop/ia');
   state.ia = r;
-  const html = ligneIA('Claude Code', r.claude) + ligneIA('Antigravity', r.antigravity) + ligneIA('Grok Build', r.cursor);
+  const html = ligneIA('Claude Code', r.claude) + ligneIA('Antigravity', r.antigravity) + ligneIA('Grok Build', r.cursor)
+    + ligneIA('OpenCode', r.opencode);
   document.querySelectorAll(cible).forEach((el) => { el.innerHTML = html; });
-  const aucun = !r.claude.installe && !r.antigravity.installe && !r.cursor.installe;
+  const aucun = !r.claude.installe && !r.antigravity.installe && !r.cursor.installe && !r.opencode.installe;
   document.querySelectorAll('.ia-aide').forEach((el) => {
     el.textContent = aucun
-      ? 'Installe Claude Code (abonnement Claude), Antigravity (compte Google) ou Grok Build, puis clique sur « Brancher Motivy ».'
+      ? 'Installe OpenCode, Claude Code (abonnement Claude), Antigravity (compte Google) ou Grok Build, puis clique sur « Brancher Motivy ».'
       : 'Une fois branché, redémarre ton IA puis dis-lui la phrase ci-dessous.';
   });
   return r;
