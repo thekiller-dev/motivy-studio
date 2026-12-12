@@ -1,7 +1,11 @@
 """Branche Motivy sur l'IA de l'utilisateur (OpenCode, Claude Code, Antigravity et/ou Grok Build) : serveur MCP + skill de montage.
 
-  python -m motivy_local.brancher_ia            # branche ce qui est installé
-  python -m motivy_local.brancher_ia --essai    # montre ce qui serait fait, sans rien écrire
+  python -m motivy_local.brancher_ia                # branche l'IA choisie dans ~/.motivy/config.toml (clé « ia »)
+  python -m motivy_local.brancher_ia --essai        # montre ce qui serait fait, sans rien écrire
+  python -m motivy_local.brancher_ia --ia opencode  # ne considère que cet assistant, quel que soit le réglage
+
+« ia = "auto" » branche tous les assistants installés ; « ia = "opencode" » (ou claude, antigravity, cursor) branche le seul
+assistant choisi et ne touche pas aux configurations des autres.
 
 Motivy ne se connecte jamais à un compte Claude, Gemini ou Grok : c'est l'IA de l'utilisateur qui appelle les outils
 Motivy. Les fichiers existants sont fusionnés (on n'efface pas les autres serveurs MCP de l'utilisateur).
@@ -24,6 +28,9 @@ SKILL = RACINE / "skills" / "motivy-montage"
 ENTREE = {"command": sys.executable, "args": ["-u", str(SERVEUR)], "env": {"PYTHONIOENCODING": "utf-8"}}
 if lanceur := os.environ.get("MOTIVY_MCP_COMMAND"):
     ENTREE.update(command=lanceur, args=["--mcp"])
+
+# Assistants reconnus (clé, nom affiché). « auto » branche tout ce qui est installé parmi eux.
+ASSISTANTS = {"claude": "Claude Code", "antigravity": "Antigravity", "cursor": "Grok Build", "opencode": "OpenCode"}
 
 
 def _ecrire_json(fichier: Path, donnees: dict, essai: bool) -> None:
@@ -167,36 +174,64 @@ def _brancher_opencode(maison: Path, essai: bool) -> list[str]:
     return [fait, _skill(dossier / "skills", essai)]
 
 
-def brancher(essai: bool = False, maison: Path | None = None) -> list[str]:
-    maison = maison or Path.home()
+def _brancher_assistant(cle: str, maison: Path, essai: bool) -> list[str]:
     faits = []
-    # Claude Code : commande officielle si elle existe, sinon le fichier ~/.claude.json
-    claude = shutil.which("claude")
-    if claude and maison == Path.home():
-        cmd = [claude, "mcp", "add", "--scope", "user", "motivy", "--", ENTREE["command"], *ENTREE["args"]]
-        if not essai:
-            subprocess.run([claude, "mcp", "remove", "--scope", "user", "motivy"], capture_output=True)
-            r = subprocess.run(cmd, capture_output=True, text=True)
-            faits.append("MCP motivy -> Claude Code" + ("" if r.returncode == 0 else f" (échec : {r.stderr.strip()[:200]})"))
-        else:
-            faits.append("MCP motivy -> Claude Code : " + " ".join(cmd))
-    elif (maison / ".claude").exists() or (maison / ".claude.json").exists():
-        faits.append(_fusion_json(maison / ".claude.json", essai))
-    if (maison / ".claude").exists():
-        faits.append(_skill(maison / ".claude" / "skills", essai))
-    # Antigravity / Gemini CLI
-    if (maison / ".gemini").exists():
-        faits.append(_fusion_json(maison / ".gemini" / "config" / "mcp_config.json", essai))
-        faits.append(_skill(maison / ".gemini" / "skills", essai))
-    # Grok Build (ancien nom : Cursor) : ~/.cursor/mcp.json et ~/.cursor/skills
-    if grok_build_present(maison):
-        faits.append(_fusion_json(maison / ".cursor" / "mcp.json", essai))
-        faits.append(_skill(maison / ".cursor" / "skills", essai))
-    # OpenCode : ~/.config/opencode/opencode.json (mcp.servers) et ~/.config/opencode/skills
-    if opencode_present(maison):
-        faits += _brancher_opencode(maison, essai)
+    if cle == "claude":
+        # Claude Code : commande officielle si elle existe, sinon le fichier ~/.claude.json
+        claude = shutil.which("claude")
+        if claude and maison == Path.home():
+            cmd = [claude, "mcp", "add", "--scope", "user", "motivy", "--", ENTREE["command"], *ENTREE["args"]]
+            if not essai:
+                subprocess.run([claude, "mcp", "remove", "--scope", "user", "motivy"], capture_output=True)
+                r = subprocess.run(cmd, capture_output=True, text=True)
+                faits.append("MCP motivy -> Claude Code" + ("" if r.returncode == 0 else f" (échec : {r.stderr.strip()[:200]})"))
+            else:
+                faits.append("MCP motivy -> Claude Code : " + " ".join(cmd))
+        elif (maison / ".claude").exists() or (maison / ".claude.json").exists():
+            faits.append(_fusion_json(maison / ".claude.json", essai))
+        if (maison / ".claude").exists():
+            faits.append(_skill(maison / ".claude" / "skills", essai))
+    elif cle == "antigravity":
+        # Antigravity / Gemini CLI
+        if (maison / ".gemini").exists():
+            faits.append(_fusion_json(maison / ".gemini" / "config" / "mcp_config.json", essai))
+            faits.append(_skill(maison / ".gemini" / "skills", essai))
+    elif cle == "cursor":
+        # Grok Build (ancien nom : Cursor) : ~/.cursor/mcp.json et ~/.cursor/skills
+        if grok_build_present(maison):
+            faits.append(_fusion_json(maison / ".cursor" / "mcp.json", essai))
+            faits.append(_skill(maison / ".cursor" / "skills", essai))
+    elif cle == "opencode":
+        if opencode_present(maison):
+            faits += _brancher_opencode(maison, essai)
+    return faits
+
+
+def choix_ia() -> str:
+    """Assistant choisi dans ~/.motivy/config.toml (clé « ia ») : « auto » ou une clé d'ASSISTANTS.
+
+    Une valeur absente ou inconnue vaut « auto ».
+    """
+    from . import config
+    choix = str(config.lire().get("ia") or "").strip().lower()
+    return choix if choix in ASSISTANTS else "auto"
+
+
+def brancher(essai: bool = False, maison: Path | None = None, choix: str | None = None) -> list[str]:
+    """Branche les assistants choisis (« auto » : tous ceux qui sont installés ; sans choix : le réglage « ia »)."""
+    maison = maison or Path.home()
+    choix = choix or choix_ia()
+    if choix != "auto" and choix not in ASSISTANTS:
+        raise ValueError(f"IA inconnue : {choix}. Choisis auto, {', '.join(ASSISTANTS)}.")
+    faits = []
+    for cle in list(ASSISTANTS) if choix == "auto" else [choix]:
+        faits += _brancher_assistant(cle, maison, essai)
     if not faits:
-        faits.append("Ni Claude Code, ni Antigravity, ni Grok Build, ni OpenCode trouvés : installe l'un d'eux, puis relance cette commande.")
+        faits.append(
+            "Ni Claude Code, ni Antigravity, ni Grok Build, ni OpenCode trouvés : installe l'un d'eux, puis relance cette commande."
+            if choix == "auto" else
+            f"{ASSISTANTS[choix]} n'a pas été trouvé sur cet ordinateur : installe-le, puis relance cette commande."
+        )
     return faits
 
 
@@ -243,5 +278,15 @@ def retirer(maison: Path | None = None) -> list[str]:
 
 
 if __name__ == "__main__":
-    for ligne in (retirer() if "--retirer" in sys.argv else brancher(essai="--essai" in sys.argv)):
+    args = sys.argv[1:]
+    if "--retirer" in args:
+        lignes = retirer()
+    else:
+        if "--ia" in args and args.index("--ia") + 1 >= len(args):
+            sys.exit("Précise l'assistant après --ia : auto, " + ", ".join(ASSISTANTS))
+        try:
+            lignes = brancher(essai="--essai" in args, choix=args[args.index("--ia") + 1] if "--ia" in args else None)
+        except ValueError as exc:
+            sys.exit(str(exc))
+    for ligne in lignes:
         print(ligne)

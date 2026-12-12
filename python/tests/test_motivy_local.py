@@ -488,12 +488,14 @@ class ProtectionsTests(unittest.TestCase):
 
 class BranchementIATests(unittest.TestCase):
     def test_api_ia_inclut_grok_build(self):
+        from motivy_local import brancher_ia
         client = TestClient(server.app, headers={"X-Motivy-Token": server.API_TOKEN})
         data = client.get("/api/desktop/ia").json()
         for cle in ("claude", "antigravity", "cursor", "opencode"):
             self.assertIn(cle, data)
             for champ in ("installe", "branche", "skill"):
                 self.assertIsInstance(data[cle][champ], bool)
+        self.assertIn(data["choix"], ("auto", *brancher_ia.ASSISTANTS))
 
     def test_dossier_cursor_compte_comme_grok_build(self):
         from motivy_local import brancher_ia
@@ -546,7 +548,7 @@ class BranchementIATests(unittest.TestCase):
             fichier.parent.mkdir(parents=True)
             fichier.write_text(json.dumps({"model": "x/y", "mcp": {"servers": {"autre": {"type": "local", "command": ["echo"]}}}}),
                                encoding="utf-8")
-            faits = brancher_ia.brancher(maison=maison)
+            faits = brancher_ia.brancher(maison=maison, choix="opencode")
             self.assertEqual(len(faits), 2)
             donnees = json.loads(fichier.read_text(encoding="utf-8"))
             self.assertEqual(donnees["model"], "x/y")
@@ -566,15 +568,54 @@ class BranchementIATests(unittest.TestCase):
             self.assertFalse(skill.exists())
             self.assertFalse(brancher_ia.opencode_branche(maison))
 
+    def test_choix_opencode_ne_touche_pas_les_autres_assistants(self):
+        from motivy_local import brancher_ia
+        with tempfile.TemporaryDirectory() as tmp:
+            maison = Path(tmp)
+            (maison / ".cursor").mkdir()
+            (maison / ".config" / "opencode").mkdir(parents=True)
+            faits = brancher_ia.brancher(maison=maison, choix="opencode")
+            self.assertTrue(any("opencode.json" in ligne for ligne in faits))
+            self.assertFalse((maison / ".cursor" / "mcp.json").exists())
+            self.assertFalse((maison / ".cursor" / "skills").exists())
+            with self.assertRaises(ValueError):
+                brancher_ia.brancher(maison=maison, choix="inconnu")
+
     def test_essai_opencode_necrit_rien(self):
         from motivy_local import brancher_ia
         with tempfile.TemporaryDirectory() as tmp:
             maison = Path(tmp)
             (maison / ".config" / "opencode").mkdir(parents=True)
-            faits = brancher_ia.brancher(essai=True, maison=maison)
+            faits = brancher_ia.brancher(essai=True, maison=maison, choix="opencode")
             self.assertTrue(any("opencode.json" in ligne for ligne in faits))
             self.assertFalse((maison / ".config" / "opencode" / "opencode.json").exists())
             self.assertFalse((maison / ".config" / "opencode" / "skills").exists())
+
+
+    def test_choix_ia_lit_la_configuration(self):
+        from motivy_local import brancher_ia, config
+        for valeur, attendu in (("opencode", "opencode"), ("Cursor", "cursor"), ("inconnu", "auto"), ("", "auto")):
+            with tempfile.TemporaryDirectory() as tmp:
+                fichier = Path(tmp) / "config.toml"
+                with patch.object(config, "FICHIER", fichier), patch.object(config, "DOSSIER", Path(tmp)):
+                    fichier.write_text(f'ia = "{valeur}"' + "\n", encoding="utf-8")
+                    self.assertEqual(brancher_ia.choix_ia(), attendu)
+
+    def test_api_config_choisit_ia(self):
+        from motivy_local import brancher_ia, config
+        client = TestClient(server.app, headers={"X-Motivy-Token": server.API_TOKEN})
+        avant = config.FICHIER.read_bytes() if config.FICHIER.exists() else None
+        try:
+            r = client.post("/api/desktop/config", json={"ia": "opencode"})
+            self.assertEqual(r.json()["config"]["ia"], "opencode")
+            self.assertEqual(brancher_ia.choix_ia(), "opencode")
+            self.assertEqual(client.post("/api/desktop/config", json={"ia": "inconnu"}).status_code, 400)
+            self.assertEqual(client.post("/api/desktop/config", json={"ia": "auto"}).json()["config"]["ia"], "auto")
+        finally:
+            if avant is None:
+                config.FICHIER.unlink(missing_ok=True)
+            else:
+                config.FICHIER.write_bytes(avant)
 
 
 if __name__ == "__main__":

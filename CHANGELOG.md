@@ -10,6 +10,7 @@ L'application te prévient au démarrage quand une nouvelle version est publiée
 
 ### Ajouté (assistants)
 - OpenCode peut piloter Motivy. Le branchement déclare le serveur MCP dans `~/.config/opencode/opencode.json` (`mcp.servers`), avec la commande `opencode mcp add` quand elle existe, et copie le skill de montage dans `~/.config/opencode/skills`. L'écran « Ton IA » l'affiche à côté des autres.
+- Choix de l'assistant : le menu « IA qui pilote Motivy » (accueil et réglages) enregistre `ia` dans `~/.motivy/config.toml`. `auto` (par défaut) branche tous les assistants installés ; `opencode`, `claude`, `antigravity` ou `cursor` ne branche que celui-ci, sans toucher à la configuration des autres. En ligne de commande : `python -m motivy_local.brancher_ia --ia opencode`.
 
 ### Ajouté (modèles, logo, objets 3D)
 - Modèles : des formats de carrousels et de visuels réutilisables et partageables (onglet « Modèles » de l'application, outils MCP `motivy_list_templates`, `motivy_render_template`, `motivy_save_template`). Un modèle est un fichier JSON qu'on exporte et qu'on importe ; les fichiers reçus sont vérifiés (aucun HTML, aucun chemin de fichier, clés autorisées seulement). Six modèles fournis : positionnement 3D, raisons numérotées, les 5 clés, trio d'acronymes, affiche d'annonce, clés avec bulles.

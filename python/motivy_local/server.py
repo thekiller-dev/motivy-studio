@@ -140,6 +140,7 @@ class ConfigPayload(BaseModel):
     profil: str | None = Field(None, max_length=80)
     dossier_reception: str | None = Field(None, max_length=400)
     leger: bool | None = None
+    ia: str | None = Field(None, max_length=20)
 
 
 class SecretPayload(BaseModel):
@@ -243,7 +244,9 @@ def api_config():
 
 @app.post("/api/desktop/config")
 def api_config_ecrire(payload: ConfigPayload):
-    from . import config
+    from . import brancher_ia, config
+    if payload.ia is not None and payload.ia != "auto" and payload.ia not in brancher_ia.ASSISTANTS:
+        raise HTTPException(status_code=400, detail=f"IA inconnue : {payload.ia}")
     return {"config": config.ecrire(payload.model_dump(exclude_none=True))}
 
 
@@ -268,7 +271,8 @@ def api_profil(payload: ProfilPayload):
 
 
 def _etat_ia() -> dict:
-    """Claude Code, Antigravity, Grok Build et OpenCode : installés ? Motivy y est-il branché (serveur MCP + skill) ?"""
+    """Assistants reconnus (Claude Code, Antigravity, Grok Build, OpenCode) : installés ? Motivy y est-il branché
+    (serveur MCP + skill) ? « choix » : l'assistant sélectionné dans la configuration (« auto » = tous ceux qui sont installés)."""
     import json as _json
     import shutil as _shutil
     from . import brancher_ia
@@ -293,6 +297,7 @@ def _etat_ia() -> dict:
         "opencode": {"installe": brancher_ia.opencode_present(maison),
                      "branche": brancher_ia.opencode_branche(maison),
                      "skill": (brancher_ia.dossier_opencode(maison) / "skills" / "motivy-montage" / "SKILL.md").exists()},
+        "choix": brancher_ia.choix_ia(),
         "phrase": "Monte la vidéo que je viens d'envoyer avec Motivy. Voici mon script : ",
     }
 

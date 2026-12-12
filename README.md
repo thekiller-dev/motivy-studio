@@ -244,11 +244,22 @@ Pour vérifier le moteur après l’installation, lance les tests depuis la raci
 MOTIVY_HOME="$(mktemp -d)" python/venv/bin/python -m unittest discover -s python/tests -v
 ```
 
-Pour brancher OpenCode, Claude Code, Antigravity ou Grok Build, exécute cette commande depuis la racine du dépôt.
+Pour brancher ton IA (OpenCode, Claude Code, Antigravity ou Grok Build), exécute cette commande depuis la racine du
+dépôt. Sans option, elle branche l'assistant choisi dans l'application ; `--ia opencode` ne branche qu'OpenCode.
 
 ```bash
 PYTHONPATH=python python/venv/bin/python -m motivy_local.brancher_ia
+PYTHONPATH=python python/venv/bin/python -m motivy_local.brancher_ia --ia opencode
 ```
+
+### Choisir l'IA qui pilote Motivy
+
+Le menu « IA qui pilote Motivy » (étape 5 de l'écran d'accueil, onglet « Réglages & MCP ») enregistre la clé `ia` de
+`~/.motivy/config.toml`. `auto` branche tous les assistants installés ; `opencode`, `claude`, `antigravity` ou
+`cursor` ne branche que celui-ci, sans toucher à la configuration des autres. Sous OpenCode, le serveur MCP est déclaré
+dans `~/.config/opencode/opencode.json` (`mcp.servers`) et le skill de montage est copié dans
+`~/.config/opencode/skills/motivy-montage` ; OpenCode les prend en compte sans redémarrage. Ses outils s'appellent
+`tools.motivy.motivy_*` dans Code Mode (`codemode: false` sur le serveur les liste à la place comme outils directs).
 
 Whisper télécharge son modèle au premier montage. Pour utiliser un modèle multilingue plus petit
 ou un modèle CTranslate2 déjà téléchargé, lance Motivy avec `MOTIVY_WHISPER_MODEL=base npm --prefix desktop start`

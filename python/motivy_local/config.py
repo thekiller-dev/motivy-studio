@@ -24,6 +24,7 @@ DEFAUTS = {
     "avatar": str(DOSSIER / "avatar"),                  # sprites de l'avatar : closed, ah, oh, ee, shock (.png)
     "ssh_groq": "",                                     # hôte SSH qui détient la clé Groq (facultatif, avancé)
     "leger": False,                                     # machine modeste : pas de flou du décor
+    "ia": "auto",  # assistant qui pilote Motivy : auto (tous ceux qui sont installés), opencode, claude, antigravity ou cursor
 }
 
 MODELE = """# Configuration de Motivy (modifiable aussi depuis l'application)
@@ -37,6 +38,8 @@ avatar = "{avatar}"
 ssh_groq = ""
 # machine modeste : true pour désactiver le flou du décor (rendu bien plus rapide)
 leger = false
+# IA qui pilote Motivy : "auto" (tous les assistants installés), "opencode", "claude", "antigravity" ou "cursor"
+ia = "auto"
 """
 
 
