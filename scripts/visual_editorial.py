@@ -163,7 +163,7 @@ def render(cfg, sortie):
     if cfg.get('image') and Path(cfg['image']).exists():
         shutil.copy(cfg['image'], work / 'image.jpg')
         image = 'image.jpg'
-    logo = _p.logo(profil)
+    logo = _p.logo(profil, mode == 'sombre')
     if logo:
         shutil.copy(logo, work / f'logo{logo.suffix.lower()}')
         cfg = dict(cfg, _logo=f'logo{logo.suffix.lower()}')

@@ -434,6 +434,29 @@ class SansChevauchementTests(unittest.TestCase):
 
 
 class LogoTests(unittest.TestCase):
+    def test_logo_clair_sur_fond_sombre_si_la_variante_existe(self):
+        from motivy_local import profils
+        _moteur = profils._moteur
+        with tempfile.TemporaryDirectory() as tmp:
+            orig, profils.DOSSIER = profils.DOSSIER, Path(tmp)
+            try:
+                profils.enregistrer("moi", {"nom": "Moi"})
+                svg = Path(tmp) / "source.svg"
+                svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>', encoding="utf-8")
+                profils.ajouter_logo("moi", source=str(svg))
+                logo_dir = Path(tmp) / "moi" / "logo"
+                p = {"_dossier": str(Path(tmp) / "moi"), "logo": "source.svg"}
+                self.assertEqual(_moteur.logo(p).name, "source.svg")
+                self.assertEqual(_moteur.logo(p, sombre=True).name, "source.svg")  # sans variante : le logo ordinaire
+                (logo_dir / "source_white.svg").write_text("<svg></svg>", encoding="utf-8")
+                self.assertEqual(_moteur.logo(p).name, "source.svg")
+                self.assertEqual(_moteur.logo(p, sombre=True).name, "source_white.svg")
+                # Remplacer le logo garde la variante claire
+                profils.ajouter_logo("moi", source=str(svg))
+                self.assertEqual(sorted(x.name for x in logo_dir.iterdir()), ["source.svg", "source_white.svg"])
+            finally:
+                profils.DOSSIER = orig
+
     def test_logo_valide_refuse_les_faux_fichiers(self):
         from motivy_local import profils
         with tempfile.TemporaryDirectory() as tmp:

@@ -125,12 +125,18 @@ def injecter_polices(page, p):
 EXTENSIONS_LOGO = ('.png', '.svg', '.jpg', '.jpeg', '.webp')
 
 
-def logo(p):
-    """Chemin du logo du profil, s'il existe."""
+def logo(p, sombre=False):
+    """Chemin du logo du profil, s'il existe.
+
+    Sur fond sombre, la variante claire « _white » du même dossier est préférée (même règle que les visuels classiques).
+    """
     if not p.get('_dossier') or not p.get('logo'):
         return None
     base = Path(p['_dossier']) / 'logo'
     f = base / str(p['logo'])
+    clair = f.with_name(f.stem + '_white' + f.suffix)
+    if sombre and clair.is_file():
+        f = clair
     return f if f.is_file() and f.parent == base else None
 
 
